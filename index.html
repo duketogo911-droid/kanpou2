@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>漢方問診 — 百味箪笥</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Old+Mincho:wght@400;600&display=swap');
+
+:root{
+  --bg:#1B2420;
+  --bg-2:#202C26;
+  --panel:#26332C;
+  --panel-line:#37473D;
+  --paper:#EDE6D3;
+  --paper-2:#E3DAC2;
+  --ink:#2A2418;
+  --ink-soft:#5A5240;
+  --text:#E9E3D2;
+  --text-dim:#9BA396;
+  --amber:#C1953F;
+  --amber-deep:#8C6423;
+  --moss:#7C9270;
+  --vermillion:#A6402C;
+  --radius:14px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:
+    repeating-linear-gradient(180deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 3px),
+    radial-gradient(ellipse at 20% -10%, #2A362F 0%, transparent 55%),
+    var(--bg);
+  color:var(--text);
+  font-family:'Zen Kaku Gothic New', 'Hiragino Sans', sans-serif;
+  min-height:100vh;
+  padding:32px 16px 60px;
+}
+.wrap{max-width:720px;margin:0 auto;}
+
+/* eyebrow / brand row */
+.brand{
+  display:flex;align-items:center;gap:10px;
+  font-family:'Zen Old Mincho', serif;
+  font-size:12.5px;letter-spacing:0.18em;color:var(--text-dim);
+  margin-bottom:22px;
+}
+.brand .dot{width:6px;height:6px;border-radius:50%;background:var(--amber);}
+
+/* HERO */
+.hero{
+  background:linear-gradient(180deg, var(--panel), var(--bg-2));
+  border:1px solid var(--panel-line);
+  border-radius:var(--radius);
+  padding:38px 30px 30px;
+  margin-bottom:18px;
+  position:relative;
+  overflow:hidden;
+}
+.hero h1{
+  font-family:'Shippori Mincho', serif;
+  font-weight:800;
+  font-size:clamp(26px,5vw,36px);
+  margin:0 0 8px;
+  line-height:1.35;
+  letter-spacing:0.02em;
+}
+.hero p{
+  color:var(--text-dim);
+  font-size:14.5px;
+  line-height:1.9;
+  max-width:46ch;
+  margin:0 0 22px;
+}
+.cabinet{display:block;margin:0 auto 22px;max-width:100%;height:auto;}
+.start-btn{
+  appearance:none;border:none;cursor:pointer;
+  background:var(--amber);color:#241A0A;
+  font-family:'Zen Kaku Gothic New',sans-serif;
+  font-weight:700;font-size:15px;
+  padding:13px 26px;border-radius:999px;
+  transition:transform .15s ease, background .15s ease;
+}
+.start-btn:hover{background:#D3A552;transform:translateY(-1px);}
+.start-btn:active{transform:translateY(0px);}
+
+/* progress drawers */
+.progress{
+  display:flex;gap:8px;margin-bottom:18px;
+}
+.progress .step{
+  flex:1;height:6px;border-radius:4px;background:var(--panel-line);
+  overflow:hidden;
+}
+.progress .step i{display:block;height:100%;width:0%;background:var(--amber);transition:width .4s ease;}
+.progress-label{
+  display:flex;justify-content:space-between;
+  font-family:'Zen Old Mincho',serif;font-size:11.5px;color:var(--text-dim);
+  letter-spacing:0.08em;margin-bottom:8px;
+}
+
+/* card / drawer panel */
+.panel{
+  background:linear-gradient(180deg, var(--panel), var(--bg-2));
+  border:1px solid var(--panel-line);
+  border-radius:var(--radius);
+  padding:28px 26px 26px;
+  margin-bottom:16px;
+  animation:slideIn .35s ease;
+}
+@keyframes slideIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+@media (prefers-reduced-motion: reduce){.panel{animation:none;}}
+
+.q-eyebrow{
+  font-family:'Zen Old Mincho',serif;font-size:12px;color:var(--amber);
+  letter-spacing:0.14em;margin-bottom:6px;
+}
+.q-title{
+  font-family:'Shippori Mincho',serif;font-weight:600;
+  font-size:20px;margin:0 0 20px;line-height:1.6;
+}
+
+/* option grids */
+.opt-list{display:flex;flex-direction:column;gap:10px;margin-bottom:6px;}
+.opt-row{
+  display:flex;gap:10px;flex-wrap:wrap;
+}
+.opt{
+  border:1px solid var(--panel-line);
+  background:var(--bg-2);
+  color:var(--text);
+  padding:12px 16px;border-radius:10px;
+  cursor:pointer;font-size:14px;line-height:1.5;
+  transition:all .15s ease;
+  flex:1 1 auto;
+  text-align:left;
+}
+.opt:hover{border-color:var(--amber);background:#28352D;}
+.opt.selected{
+  background:var(--paper);color:var(--ink);border-color:var(--amber);
+  box-shadow:0 0 0 1px var(--amber) inset;
+  font-weight:700;
+}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+@media(max-width:480px){.grid2{grid-template-columns:1fr;}}
+
+.chip{
+  display:inline-block;border:1px solid var(--panel-line);
+  background:var(--bg-2);color:var(--text-dim);
+  padding:8px 14px;border-radius:999px;font-size:13px;cursor:pointer;
+  transition:all .15s ease;margin:0 8px 8px 0;
+}
+.chip:hover{border-color:var(--moss);}
+.chip.selected{background:var(--moss);color:#12180F;border-color:var(--moss);font-weight:700;}
+
+.nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:22px;}
+.btn{
+  appearance:none;border:1px solid var(--panel-line);cursor:pointer;
+  background:transparent;color:var(--text-dim);
+  font-family:'Zen Kaku Gothic New',sans-serif;font-size:13.5px;
+  padding:10px 18px;border-radius:999px;
+}
+.btn.primary{
+  background:var(--amber);color:#241A0A;border-color:var(--amber);font-weight:700;
+}
+.btn.primary:disabled{background:#4B4330;color:#8b8470;cursor:not-allowed;border-color:transparent;}
+.btn:hover:not(:disabled){border-color:var(--amber);color:var(--text);}
+
+.hint{font-size:12.5px;color:var(--text-dim);margin-top:10px;line-height:1.7;}
+
+/* RESULTS */
+.result-head{margin-bottom:18px;}
+.result-head .q-eyebrow{color:var(--vermillion);}
+.result-head h2{
+  font-family:'Shippori Mincho',serif;font-size:22px;margin:0 0 6px;
+}
+.result-card{
+  background:var(--paper);
+  color:var(--ink);
+  border-radius:12px;
+  padding:20px 22px;margin-bottom:14px;
+  position:relative;
+  border:1px solid var(--paper-2);
+}
+.result-card.top{border:1px solid var(--amber-deep);}
+.rank{
+  font-family:'Zen Old Mincho',serif;font-size:11px;letter-spacing:.14em;
+  color:var(--ink-soft);margin-bottom:4px;
+}
+.result-name{
+  font-family:'Shippori Mincho',serif;font-weight:700;font-size:21px;margin:0 0 4px;
+}
+.result-meta{font-size:12.5px;color:var(--ink-soft);margin-bottom:12px;}
+.bar-track{height:6px;border-radius:4px;background:#D8CCA8;overflow:hidden;margin-bottom:12px;}
+.bar-fill{height:100%;background:var(--amber-deep);border-radius:4px;}
+.tagrow{display:flex;flex-wrap:wrap;gap:6px;}
+.tagrow span{
+  font-size:11.5px;background:#DCD1AF;color:var(--ink);
+  padding:4px 10px;border-radius:999px;
+}
+.disclaimer{
+  font-size:12px;line-height:1.9;color:var(--text-dim);
+  border-top:1px dashed var(--panel-line);padding-top:16px;margin-top:20px;
+}
+.reset-row{margin-top:22px;text-align:center;}
+
+.hidden{display:none;}
+
+/* SAFETY */
+.subhint{font-size:12.5px;color:var(--text-dim);margin:-10px 0 12px;line-height:1.7;}
+.sub-block{margin-bottom:24px;}
+.sub-block:last-child{margin-bottom:0;}
+.sub-label{
+  font-family:'Zen Old Mincho',serif;font-size:13px;color:var(--text);
+  margin-bottom:10px;line-height:1.7;
+}
+.check-row{
+  display:flex;align-items:flex-start;gap:10px;
+  border:1px solid var(--panel-line);background:var(--bg-2);
+  padding:12px 14px;border-radius:10px;cursor:pointer;margin-top:8px;
+  font-size:13px;line-height:1.6;transition:all .15s ease;
+}
+.check-row:hover{border-color:var(--amber);}
+.check-row.selected{border-color:var(--moss);background:#28352C;}
+.check-row input{margin-top:2px;accent-color:var(--moss);}
+.conditional{
+  max-height:0;overflow:hidden;opacity:0;
+  transition:max-height .3s ease, opacity .3s ease;
+}
+.conditional.open{max-height:300px;opacity:1;margin-top:4px;}
+
+.safety-banner{
+  display:flex;gap:10px;align-items:flex-start;
+  background:#3A2C22;border:1px solid var(--vermillion);
+  color:#F0DCCB;border-radius:10px;padding:14px 16px;
+  font-size:13px;line-height:1.8;margin-bottom:18px;
+}
+.safety-banner b{color:#E9A98F;}
+
+.warn-box{
+  border-radius:8px;padding:10px 12px;font-size:12.5px;line-height:1.75;
+  margin-top:8px;
+}
+.warn-box.danger{background:#F0D9C6;color:#6E2A18;border:1px solid #C77A54;}
+.warn-box.warn{background:#EADFC0;color:#6B4E17;border:1px solid #C1953F;}
+.warn-box.info{background:#DCD1AF;color:var(--ink-soft);border:1px solid #C9BC93;}
+.warn-box b{display:block;font-size:11px;letter-spacing:.06em;margin-bottom:3px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="brand"><span class="dot"></span>湧永製薬 漢方問診サポート（プロトタイプ）</div>
+
+  <!-- HERO -->
+  <section class="panel hero" id="hero">
+    <svg class="cabinet" width="220" height="140" viewBox="0 0 220 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="4" y="4" width="212" height="132" rx="6" fill="#2E3B32" stroke="#42533F" stroke-width="1.5"/>
+      <g id="drawers"></g>
+    </svg>
+    <h1>百味箪笥に、<br>ひとつずつ手を伸ばす。</h1>
+    <p>体力・症状の傾向をうかがいながら、23処方の中から候補となる漢方薬をご案内します。安全確認を含め、約1分で5つの引き出しを開けていきます。</p>
+    <button class="start-btn" onclick="goTo('q0')">問診をはじめる →</button>
+  </section>
+
+  <!-- PROGRESS -->
+  <div id="progressWrap" class="hidden">
+    <div class="progress-label"><span id="stepLabel">STEP 1 / 4</span><span id="stepName">安全確認</span></div>
+    <div class="progress" id="progressTrack"></div>
+  </div>
+
+  <!-- STEP 0: safety -->
+  <section class="panel hidden" id="q0">
+    <div class="q-eyebrow">最初の引き出し</div>
+    <h2 class="q-title">安全にお選びいただくための確認です</h2>
+
+    <div class="sub-block">
+      <div class="sub-label">妊娠中、妊娠している可能性、または授乳中ですか？</div>
+      <div class="opt-list" id="pregGroup">
+        <div class="opt" data-v="yes" onclick="selectPregnancy(this,'yes')">はい</div>
+        <div class="opt" data-v="no" onclick="selectPregnancy(this,'no')">いいえ</div>
+        <div class="opt" data-v="unknown" onclick="selectPregnancy(this,'unknown')">わからない・答えたくない</div>
+      </div>
+    </div>
+
+    <div class="sub-block">
+      <div class="sub-label">現在、他の漢方薬・かぜ薬・胃腸薬・降圧薬などを服用していますか？</div>
+      <div class="opt-list" id="medGroup">
+        <div class="opt" data-v="no" onclick="selectMeds(this,'no')">いいえ、服用していない</div>
+        <div class="opt" data-v="yes" onclick="selectMeds(this,'yes')">はい、服用している</div>
+      </div>
+      <div class="conditional" id="medConditional">
+        <label class="check-row" id="kanzoRow">
+          <input type="checkbox" id="kanzoCheck" onchange="toggleKanzo(this.checked)">
+          服用中の製品に「カンゾウ（甘草）」の記載がある、またはわからない
+        </label>
+        <label class="check-row" id="chronicRow">
+          <input type="checkbox" id="chronicCheck" onchange="toggleChronic(this.checked)">
+          高血圧・心臓病・腎臓病・甲状腺の治療を受けている
+        </label>
+      </div>
+    </div>
+
+    <p class="subhint">ここでの回答は、注意が必要な処方を候補から外したり、注意書きを添えたりするために使われます。</p>
+    <div class="nav-row">
+      <span></span>
+      <button class="btn primary" id="toQ1" disabled onclick="goTo('q1')">次へ</button>
+    </div>
+  </section>
+
+  <!-- STEP 1: tairyoku -->
+  <section class="panel hidden" id="q1">
+    <div class="q-eyebrow">第二の引き出し</div>
+    <h2 class="q-title">体力の目安をお選びください</h2>
+    <div class="opt-list">
+      <div class="opt" data-v="1" onclick="selectTairyoku(this,1)">虚弱 — 疲れやすく、胃腸も弱いほう</div>
+      <div class="opt" data-v="2" onclick="selectTairyoku(this,2)">中等度以下 — やや体力に自信がないほう</div>
+      <div class="opt" data-v="3" onclick="selectTairyoku(this,3)">中等度 — 普通</div>
+      <div class="opt" data-v="4" onclick="selectTairyoku(this,4)">中等度以上 — がっしり・体力があるほう</div>
+      <div class="opt" data-v="0" onclick="selectTairyoku(this,null)">わからない・こだわらない</div>
+    </div>
+    <div class="nav-row">
+      <button class="btn" onclick="goTo('q0')">← 戻る</button>
+      <button class="btn primary" id="toQ2" disabled onclick="goTo('q2')">次へ</button>
+    </div>
+  </section>
+
+  <!-- STEP 2: categories -->
+  <section class="panel hidden" id="q2">
+    <div class="q-eyebrow">第三の引き出し</div>
+    <h2 class="q-title">気になる症状の系統を選んでください（複数可）</h2>
+    <div class="grid2" id="catGrid"></div>
+    <div class="nav-row">
+      <button class="btn" onclick="goTo('q1')">← 戻る</button>
+      <button class="btn primary" id="toQ3" disabled onclick="buildTagStep();goTo('q3')">次へ</button>
+    </div>
+  </section>
+
+  <!-- STEP 3: tags -->
+  <section class="panel hidden" id="q3">
+    <div class="q-eyebrow">第四の引き出し</div>
+    <h2 class="q-title">当てはまる症状があれば選んでください（任意・複数可）</h2>
+    <div id="tagPool"></div>
+    <p class="hint">該当がなければ選ばずに進めて構いません。選ぶほど候補の絞り込み精度が上がります。</p>
+    <div class="nav-row">
+      <button class="btn" onclick="goTo('q2')">← 戻る</button>
+      <button class="btn primary" onclick="computeResult();goTo('result')">結果を見る →</button>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section class="panel hidden" id="result">
+    <div class="result-head">
+      <div class="q-eyebrow">引き出しの中身</div>
+      <h2>候補となる処方</h2>
+    </div>
+    <div id="safetyBanner"></div>
+    <div id="resultList"></div>
+    <div class="disclaimer">
+      これは体質・症状の傾向から候補を絞り込む情報提供ツールであり、診断・処方を確定するものではありません。妊娠・授乳中の方、他の薬剤を服用中の方、持病のある方は、ご使用前に必ず添付文書をご確認のうえ、薬剤師・登録販売者にご相談ください。製品名は御社カタログでの最終確認をお願いします。
+    </div>
+    <div class="reset-row">
+      <button class="btn" onclick="resetAll()">はじめからやり直す</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ---------- data ---------- */
+const CATS = [
+  {id:'kaze', label:'かぜ・呼吸器（せき・鼻水）'},
+  {id:'ichou', label:'胃腸の不調'},
+  {id:'memai', label:'めまい・動悸'},
+  {id:'fujin', label:'婦人科・更年期'},
+  {id:'hie', label:'冷え・疲労・体力低下'},
+  {id:'hinyou', label:'泌尿器・むくみ'},
+  {id:'seishin', label:'不眠・不安・イライラ'},
+  {id:'hifu', label:'皮膚トラブル'},
+  {id:'kyusei', label:'急な痛み・けいれん'},
+  {id:'bifuku', label:'鼻・副鼻腔（蓄膿・鼻炎）'},
+];
+
+/* safety flags:
+   kanzo: 甘草を含む処方か（重複摂取で偽アルドステロン症のリスク）
+   kanzoHigh: 甘草の配合比率が特に高く、単独でも要注意な処方
+   flagged: 妊娠・授乳中に注意を要する代表的な生薬（麻黄・附子・駆瘀血薬など）
+   pregnancyFlag: flagged が1つでもあれば true（自動算出） */
+const FORMULAS = [
+  {name:'真武湯', tairyoku:[1,2], cats:['ichou','memai','hie'], tags:['胃腸虚弱','下痢','めまい','動悸','悪寒','冷え'], kanzo:false, flagged:['附子']},
+  {name:'麦門冬湯', tairyoku:[2,3], cats:['kaze'], tags:['空咳','痰が切れにくい','のどの乾燥感','気管支炎'], kanzo:true, flagged:[]},
+  {name:'八味地黄丸', tairyoku:[2,3], cats:['hie','hinyou'], tags:['腰痛','しびれ','頻尿','夜間尿','むくみ','かすみ目','足腰の冷え'], kanzo:false, flagged:['附子']},
+  {name:'半夏白朮天麻湯', tairyoku:[1,2], cats:['memai','ichou'], tags:['めまい','頭痛','頭重','悪心','胃腸虚弱','冷え'], kanzo:true, flagged:[]},
+  {name:'補中益気湯', tairyoku:[1,2], cats:['hie'], tags:['疲労倦怠','食欲不振','病後の体力低下','寝汗','胃腸機能低下'], kanzo:true, flagged:[]},
+  {name:'半夏瀉心湯', tairyoku:[2,3], cats:['ichou'], tags:['みぞおちのつかえ','悪心・嘔吐','軟便・下痢','げっぷ','胸やけ'], kanzo:true, flagged:[]},
+  {name:'葛根湯', tairyoku:[3,4], cats:['kaze'], tags:['かぜの初期','鼻かぜ','肩こり','筋肉痛','悪寒'], kanzo:true, flagged:['麻黄']},
+  {name:'苓桂朮甘湯', tairyoku:[1,2], cats:['memai'], tags:['めまい','立ちくらみ','動悸','息切れ','のぼせ'], kanzo:true, flagged:[]},
+  {name:'十全大補湯', tairyoku:[1], cats:['hie'], tags:['病後・術後の体力低下','貧血','疲労倦怠','寝汗','冷え'], kanzo:true, flagged:[]},
+  {name:'加味逍遙散', tairyoku:[1,2], cats:['fujin','seishin'], tags:['のぼせ','肩こり','イライラ','不眠','月経不順','更年期障害','便秘傾向'], kanzo:true, flagged:[]},
+  {name:'六君子湯', tairyoku:[1,2], cats:['ichou'], tags:['食欲不振','胃もたれ','消化不良','胃痛','冷え','貧血傾向'], kanzo:true, flagged:[]},
+  {name:'桂枝茯苓丸', tairyoku:[3,4], cats:['fujin','hifu'], tags:['月経不順','月経痛','更年期障害','肩こり','のぼせ','足の冷え','しみ','打ち身'], kanzo:false, flagged:['駆瘀血生薬（桃仁・牡丹皮）']},
+  {name:'桂枝加竜骨牡蛎湯', tairyoku:[1,2], cats:['seishin'], tags:['不眠','神経質','興奮しやすい','夜泣き','夜尿症','眼精疲労'], kanzo:true, flagged:[]},
+  {name:'半夏厚朴湯', tairyoku:[2,3], cats:['seishin','kaze'], tags:['のどの異物感','不安感','動悸','めまい','つわり','せき','しわがれ声'], kanzo:false, flagged:[]},
+  {name:'荊芥連翹湯', tairyoku:[3,4], cats:['bifuku','hifu'], tags:['蓄膿症','慢性鼻炎','慢性扁桃炎','にきび','皮膚の色つやが悪い'], kanzo:true, flagged:[]},
+  {name:'猪苓湯', tairyoku:[0], cats:['hinyou'], tags:['排尿痛','残尿感','頻尿','むくみ','口が渇く'], kanzo:false, flagged:[]},
+  {name:'芍薬甘草湯', tairyoku:[0], cats:['kyusei'], tags:['こむら返り','筋肉のけいれん','急な腹痛','急な腰痛'], kanzo:true, kanzoHigh:true, flagged:[]},
+  {name:'黄連解毒湯', tairyoku:[3,4], cats:['seishin','hifu'], tags:['のぼせ','顔が赤い','イライラ','鼻出血','不眠','湿疹・かゆみ','二日酔い'], kanzo:false, flagged:[]},
+  {name:'五苓散', tairyoku:[0], cats:['memai','ichou','hie'], tags:['口が渇く','尿量が少ない','むくみ','頭痛','二日酔い','嘔吐・下痢'], kanzo:false, flagged:[]},
+  {name:'当帰芍薬散', tairyoku:[1], cats:['fujin','hie'], tags:['冷え症','貧血傾向','疲労','下腹部痛','頭重','めまい','肩こり','むくみ','しみ'], kanzo:false, flagged:[]},
+  {name:'小青竜湯', tairyoku:[2,3], cats:['kaze','bifuku'], tags:['水様の鼻水','くしゃみ','アレルギー性鼻炎','花粉症','うすい痰の咳'], kanzo:true, flagged:['麻黄']},
+  {name:'小柴胡湯', tairyoku:[3], cats:['kaze','ichou'], tags:['食欲不振','吐き気','長引くかぜ','慢性の胃腸症状'], kanzo:true, flagged:[]},
+  {name:'柴胡桂枝湯', tairyoku:[2,3], cats:['kaze','ichou'], tags:['腹痛','微熱','寒気','頭痛','吐き気'], kanzo:true, flagged:[]},
+];
+FORMULAS.forEach(f=>{ f.pregnancyFlag = f.flagged.length>0; f.maou = f.flagged.includes('麻黄'); });
+
+/* ---------- state ---------- */
+let state = {
+  pregnancy:null, otherMeds:null, kanzoRisk:false, chronicCondition:false,
+  tairyoku:null, tairyokuSet:false, categories:new Set(), tags:new Set()
+};
+let currentStep = 'hero';
+const order = ['hero','q0','q1','q2','q3','result'];
+const stepIndex = {q0:1,q1:2,q2:3,q3:4};
+const TOTAL_STEPS = 4;
+
+/* build progress track bars once */
+(function buildProgress(){
+  const track = document.getElementById('progressTrack');
+  for(let i=0;i<TOTAL_STEPS;i++){
+    const d = document.createElement('div');
+    d.className='step';
+    const i2 = document.createElement('i');
+    i2.id = 'p'+i;
+    d.appendChild(i2);
+    track.appendChild(d);
+  }
+})();
+
+function goTo(id){
+  order.forEach(o=>document.getElementById(o).classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  currentStep = id;
+  const pw = document.getElementById('progressWrap');
+  if(stepIndex[id]){
+    pw.classList.remove('hidden');
+    document.getElementById('stepLabel').textContent = 'STEP '+stepIndex[id]+' / '+TOTAL_STEPS;
+    const names = {q0:'安全確認', q1:'体力の目安', q2:'症状の系統', q3:'詳しい症状'};
+    document.getElementById('stepName').textContent = names[id];
+    for(let i=0;i<TOTAL_STEPS;i++){
+      document.getElementById('p'+i).style.width = (i < stepIndex[id]) ? '100%' : '0%';
+    }
+  } else {
+    pw.classList.add('hidden');
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* step0: safety */
+function selectPregnancy(el,val){
+  document.querySelectorAll('#pregGroup .opt').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  state.pregnancy = val;
+  checkQ0Ready();
+}
+function selectMeds(el,val){
+  document.querySelectorAll('#medGroup .opt').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  state.otherMeds = val;
+  const cond = document.getElementById('medConditional');
+  if(val==='yes'){ cond.classList.add('open'); }
+  else {
+    cond.classList.remove('open');
+    document.getElementById('kanzoCheck').checked=false;
+    document.getElementById('chronicCheck').checked=false;
+    state.kanzoRisk=false; state.chronicCondition=false;
+    document.getElementById('kanzoRow').classList.remove('selected');
+    document.getElementById('chronicRow').classList.remove('selected');
+  }
+  checkQ0Ready();
+}
+function toggleKanzo(checked){
+  state.kanzoRisk = checked;
+  document.getElementById('kanzoRow').classList.toggle('selected', checked);
+}
+function toggleChronic(checked){
+  state.chronicCondition = checked;
+  document.getElementById('chronicRow').classList.toggle('selected', checked);
+}
+function checkQ0Ready(){
+  document.getElementById('toQ1').disabled = !(state.pregnancy && state.otherMeds);
+}
+
+/* step1 */
+function selectTairyoku(el, val){
+  document.querySelectorAll('#q1 .opt').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  state.tairyoku = val;
+  state.tairyokuSet = true;
+  document.getElementById('toQ2').disabled = false;
+}
+
+/* step2 */
+const catGrid = document.getElementById('catGrid');
+CATS.forEach(c=>{
+  const d = document.createElement('div');
+  d.className='opt';
+  d.textContent = c.label;
+  d.onclick = ()=>{
+    d.classList.toggle('selected');
+    if(state.categories.has(c.id)) state.categories.delete(c.id);
+    else state.categories.add(c.id);
+    document.getElementById('toQ3').disabled = state.categories.size===0;
+  };
+  catGrid.appendChild(d);
+});
+
+/* step3 */
+function buildTagStep(){
+  const pool = document.getElementById('tagPool');
+  pool.innerHTML='';
+  const relevant = FORMULAS.filter(f=>f.cats.some(c=>state.categories.has(c)));
+  const tagSet = new Set();
+  relevant.forEach(f=>f.tags.forEach(t=>tagSet.add(t)));
+  const tags = Array.from(tagSet).slice(0,20);
+  tags.forEach(t=>{
+    const chip = document.createElement('span');
+    chip.className='chip';
+    chip.textContent = t;
+    chip.onclick = ()=>{
+      chip.classList.toggle('selected');
+      if(state.tags.has(t)) state.tags.delete(t);
+      else state.tags.add(t);
+    };
+    pool.appendChild(chip);
+  });
+}
+
+/* scoring */
+function computeResult(){
+  const isPregnant = state.pregnancy === 'yes';
+  const hasKanzoRisk = state.otherMeds === 'yes' && state.kanzoRisk;
+  const hasChronic = state.otherMeds === 'yes' && state.chronicCondition;
+
+  const scored = FORMULAS.map(f=>{
+    let s=0;
+    if(state.tairyoku===null){ s+=0.5; }
+    else if(f.tairyoku.includes(0)){ s+=1.5; }
+    else if(f.tairyoku.includes(state.tairyoku)){ s+=3; }
+    else { s-=1; }
+    const catMatches = f.cats.filter(c=>state.categories.has(c));
+    s += catMatches.length*2;
+    const tagMatches = f.tags.filter(t=>state.tags.has(t));
+    s += tagMatches.length*3;
+
+    /* safety-driven deprioritization (does not hide, only reorders) */
+    if(isPregnant && f.pregnancyFlag) s -= 6;
+    if(hasKanzoRisk && f.kanzo) s -= 4;
+    if(hasChronic && f.maou) s -= 3;
+
+    return {f, s, tagMatches, catMatches};
+  }).sort((a,b)=>b.s-a.s);
+
+  const top = scored.slice(0,3);
+  const max = Math.max(top[0].s, 1);
+  const list = document.getElementById('resultList');
+  list.innerHTML='';
+  const rankLabels = ['第一候補','第二候補','第三候補'];
+
+  /* top-level safety banner */
+  const banner = document.getElementById('safetyBanner');
+  if(isPregnant || hasKanzoRisk || hasChronic){
+    let bits = [];
+    if(isPregnant) bits.push('妊娠中・授乳中');
+    if(hasKanzoRisk) bits.push('カンゾウ重複の可能性');
+    if(hasChronic) bits.push('持病治療中');
+    banner.innerHTML = `<div class="safety-banner">⚠ <span><b>ご回答（${bits.join('・')}）を踏まえ、注意が必要な処方は順位を下げてご案内しています。</b>各候補の注意書きを必ずご確認のうえ、服用前に薬剤師・登録販売者へご相談ください。</span></div>`;
+  } else {
+    banner.innerHTML = '';
+  }
+
+  top.forEach((item,i)=>{
+    const pct = Math.max(8, Math.round((item.s/max)*100));
+    const card = document.createElement('div');
+    card.className = 'result-card' + (i===0?' top':'');
+    const taiText = item.f.tairyoku.includes(0) ? '体力を問わず'
+      : item.f.tairyoku.map(v=>['','虚弱','中等度以下','中等度','中等度以上'][v]).join('〜');
+
+    /* per-card warnings */
+    let warnings = [];
+    if(isPregnant && item.f.pregnancyFlag){
+      warnings.push(`<div class="warn-box danger"><b>妊娠・授乳中の方への注意</b>注意を要する生薬（${item.f.flagged.join('、')}）を含みます。服用前に必ず医師・薬剤師にご相談ください。</div>`);
+    } else if(isPregnant){
+      warnings.push(`<div class="warn-box info"><b>妊娠・授乳中の方へ</b>自己判断せず、服用前に医師・薬剤師にご相談ください。</div>`);
+    }
+    if(item.f.kanzo && hasKanzoRisk){
+      warnings.push(`<div class="warn-box warn"><b>カンゾウ（甘草）重複の可能性</b>他の服用中の製品と合わせてカンゾウを重複摂取すると、むくみ・血圧上昇・低カリウム血症（偽アルドステロン症）のリスクが高まることがあります。併用の可否は薬剤師にご確認ください。</div>`);
+    } else if(item.f.kanzoHigh){
+      warnings.push(`<div class="warn-box warn"><b>甘草の配合量が多い処方です</b>長期・大量の連用や他の漢方薬・医薬品との併用には注意してください。</div>`);
+    }
+    if(hasChronic && item.f.maou){
+      warnings.push(`<div class="warn-box warn"><b>麻黄を含みます</b>高血圧・心臓病・腎臓病・甲状腺疾患の治療中の方は、服用前に医師にご相談ください。</div>`);
+    }
+    if(state.otherMeds==='yes' && !hasKanzoRisk && !(hasChronic && item.f.maou)){
+      warnings.push(`<div class="warn-box info">他の医薬品を服用中とのことです。飲み合わせについて薬剤師にご確認ください。</div>`);
+    }
+
+    card.innerHTML = `
+      <div class="rank">${rankLabels[i]}</div>
+      <div class="result-name">${item.f.name}</div>
+      <div class="result-meta">体力目安：${taiText}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+      <div class="tagrow">${item.tagMatches.map(t=>`<span>${t}</span>`).join('') || '<span>体力・症状系統からの適合</span>'}</div>
+      ${warnings.join('')}
+    `;
+    list.appendChild(card);
+  });
+}
+
+function resetAll(){
+  state = {
+    pregnancy:null, otherMeds:null, kanzoRisk:false, chronicCondition:false,
+    tairyoku:null, tairyokuSet:false, categories:new Set(), tags:new Set()
+  };
+  document.querySelectorAll('#pregGroup .opt, #medGroup .opt, #q1 .opt, #q2 .opt, .chip').forEach(o=>o.classList.remove('selected'));
+  document.getElementById('kanzoCheck').checked=false;
+  document.getElementById('chronicCheck').checked=false;
+  document.getElementById('kanzoRow').classList.remove('selected');
+  document.getElementById('chronicRow').classList.remove('selected');
+  document.getElementById('medConditional').classList.remove('open');
+  document.getElementById('toQ1').disabled = true;
+  document.getElementById('toQ2').disabled = true;
+  document.getElementById('toQ3').disabled = true;
+  goTo('hero');
+}
+
+/* hero cabinet drawers */
+(function drawCabinet(){
+  const g = document.getElementById('drawers');
+  const cols=6, rows=4, mx=14, my=14, gap=6;
+  const w=(212-mx*2-gap*(cols-1))/cols, h=(132-my*2-gap*(rows-1))/rows;
+  let n=0;
+  for(let r=0;r<rows;r++){
+    for(let c=0;c<cols;c++){
+      n++;
+      const x=4+mx+c*(w+gap), y=4+my+r*(h+gap);
+      const rect=document.createElementNS('http://www.w3.org/2000/svg','rect');
+      rect.setAttribute('x',x); rect.setAttribute('y',y);
+      rect.setAttribute('width',w); rect.setAttribute('height',h);
+      rect.setAttribute('rx',2.5);
+      rect.setAttribute('fill','#EDE6D3');
+      rect.setAttribute('opacity', (0.55 + (n%5)*0.09).toFixed(2));
+      g.appendChild(rect);
+      const knob=document.createElementNS('http://www.w3.org/2000/svg','circle');
+      knob.setAttribute('cx', x+w/2); knob.setAttribute('cy', y+h-4);
+      knob.setAttribute('r', 1.6);
+      knob.setAttribute('fill', '#C1953F');
+      g.appendChild(knob);
+    }
+  }
+})();
+</script>
+</body>
+</html>
